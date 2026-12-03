@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=832, height=479, initial-scale=1.0, user-scalable=no" />
+  <title>HỘI NGHỊ - TỔNG KẾT ĐỢT HÀNH ĐỘNG 100 NGÀY</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FF0000;
+      font-family: 'Times New Roman', 'Noto Serif', Times, serif;
+      color: #FFD700;
+      user-select: none;
+    }
+
+    #container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      border: 5px solid #FFD700;
+      background-color: #FF0000; /* Nền đỏ phẳng, đã bỏ hiệu ứng gradient */
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Lớp bọc căn giữa trống đồng */
+    .trong-dong-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* TRỐNG ĐỒNG: Kích thước bằng chiều cao màn hình, xoay ngược chiều kim đồng hồ */
+    .trong-dong-svg {
+      width: calc(100vh - 10px);
+      height: calc(100vh - 10px);
+      max-width: calc(100vw - 10px);
+      max-height: calc(100vh - 10px);
+      opacity: 0.38;
+      will-change: transform;
+      animation: spinCCW 45s linear infinite;
+    }
+      
+    .trong-dong-img {
+        width: 108vw;
+        height: 108vw;
+        max-width: none;
+        max-height: none;
+        flex-shrink: 0; /* Ngăn Flexbox tự động bóp nhỏ ảnh lại cho vừa khung */
+        object-fit: contain;
+        /* Tăng độ sáng và độ tương phản để từng nét mảnh nổi rõ trên nền đỏ #FF0000 */
+        opacity: 0.80;
+        filter: brightness(0) invert(1) brightness(0.65) sepia(1) hue-rotate(-38deg) saturate(10);
+        will-change: transform;
+        animation: spinCCW 45s linear infinite;
+    }
+
+    @keyframes spinCCW {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    /* KHỐI NỘI DUNG CHỮ: Chia tỷ lệ cân đối phía trên dải bông sen 68px */
+    #text-content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: calc(100% - 68px);
+      padding: 12px 24px 4px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    #text-content h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 36%;
+      font-size: 106px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      line-height: 1.1;
+    }
+
+    #text-content conf-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 10%;
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.2;
+<!--      text-shadow: 0 2px 5px rgba(80, 0, 0, 0.9), 0 0 12px rgba(120, 0, 0, 0.85);-->
+    }
+
+    #text-content p {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 94%;
+      height: 33%;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.38;
+<!--      text-shadow: 0 2px 4px rgba(80, 0, 0, 0.9), 0 0 10px rgba(120, 0, 0, 0.85);-->
+    }
+
+    #text-content conf-time {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 10%;
+      font-size: 32px;
+      font-style: italic;
+      font-weight: 300;
+      color: #FFFFFF;
+      line-height: 1.2;
+<!--      text-shadow: 0 2px 4px rgba(80, 0, 0, 0.9), 0 0 10px rgba(120, 0, 0, 0.85);-->
+    }
+
+    /* DẢI BÔNG SEN SVG TOÀN CHIỀU RỘNG Ở ĐÁY MÀN HÌNH */
+    #bongsen {
+      position: relative;
+      z-index: 15;
+      display: block;
+      width: 100%;
+      height: 98px;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+
+    <!-- TRỐNG ĐỒNG TÁCH NỀN TRẮNG & KHÓA MÀU VÀNG KIM SẮC NÉT -->
+    <!-- Thay thế toàn bộ <div class="trong-dong-layer">...</div> bằng đoạn này -->
+    <div class="trong-dong-layer">
+      <img
+        src="./images/hoa-van-trong-dong-dong-son_transparent.png"
+        alt="Trống đồng Đông Sơn"
+        class="trong-dong-img"
+      />
+    </div>
+
+    <!-- NỘI DUNG CHỮ HỘI NGHỊ -->
+    <div id="text-content" aria-label="Nội dung hội nghị">
+      <h1 id="conf-title">HỘI NGHỊ</h1>
+      <conf-content>TỔNG KẾT ĐỢT HÀNH ĐỘNG 100 NGÀY</conf-content>
+      <p>TẬP TRUNG THÁO GỠ ĐIỂM NGHẼN CHUYỂN ĐỔI SỐ<br>VÀ CÔNG TÁC PHÁT TRIỂN KHOA HỌC CÔNG NGHỆ, ĐỔI MỚI SÁNG TẠO VÀ CHUYỂN ĐỔI SỐ NĂM 2026; PHƯƠNG HƯỚNG NHIỆM VỤ NĂM 2027</p>
+      <conf-time>Xuân Phước, ngày 04 tháng 12 năm 2026</conf-time>
+    </div>
+
+    <!-- DẢI HOA SEN ĐỐI XỨNG TOÀN MÀN HÌNH -->
+    <svg id="bongsen" viewBox="0 0 1920 128" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
+      <defs>
+        <linearGradient id="sen-gold-main" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFF3A1" />
+          <stop offset="55%" stop-color="#FFD700" />
+          <stop offset="100%" stop-color="#B8860B" />
+        </linearGradient>
+        <linearGradient id="sen-gold-sub" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFE066" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#996515" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="sen-ribbon" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#FFD700" stop-opacity="0.25" />
+          <stop offset="50%" stop-color="#FFD700" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#FFD700" stop-opacity="0.25" />
+        </linearGradient>
+      </defs>
+
+      <!-- Dải sóng lụa vàng trải dài toàn màn hình -->
+      <path d="M0 112 Q 480 86, 960 104 T 1920 112 L 1920 128 L 0 128 Z" fill="url(#sen-ribbon)" opacity="0.45" />
+      <path d="M0 118 Q 480 102, 960 114 T 1920 118 L 1920 128 L 0 128 Z" fill="url(#sen-gold-sub)" />
+
+      <!-- Hoa văn lá sen & đường lượn đối xứng hai bên cánh -->
+      <g stroke="#FFD700" stroke-width="2" fill="none" opacity="0.85">
+        <path d="M820 118 C 720 118, 640 84, 520 96 C 420 106, 300 90, 160 106 C 80 114, 30 118, 0 118" />
+        <path d="M840 122 C 750 122, 680 98, 580 106 C 480 114, 360 102, 220 114" stroke-opacity="0.6" />
+        <path d="M1100 118 C 1200 118, 1280 84, 1400 96 C 1500 106, 1620 90, 1760 106 C 1840 114, 1890 118, 1920 118" />
+        <path d="M1080 122 C 1170 122, 1240 98, 1340 106 C 1440 114, 1560 102, 1700 114" stroke-opacity="0.6" />
+      </g>
+
+      <!-- Búp sen phụ hai bên đối xứng -->
+      <g fill="url(#sen-gold-sub)" stroke="#8B5A00" stroke-width="1">
+        <path d="M680 68 C 668 86, 668 106, 680 116 C 692 106, 692 86, 680 68 Z" />
+        <path d="M680 116 C 662 110, 652 94, 656 80 C 668 86, 676 100, 680 116 Z" />
+        <path d="M680 116 C 698 110, 708 94, 704 80 C 692 86, 684 100, 680 116 Z" />
+        <path d="M1240 68 C 1228 86, 1228 106, 1240 116 C 1252 106, 1252 86, 1240 68 Z" />
+        <path d="M1240 116 C 1222 110, 1212 94, 1216 80 C 1228 86, 1236 100, 1240 116 Z" />
+        <path d="M1240 116 C 1258 110, 1268 94, 1264 80 C 1252 86, 1244 100, 1240 116 Z" />
+      </g>
+
+      <!-- Đài sen trung tâm -->
+      <g stroke="#7A4900" stroke-width="1.2" stroke-linejoin="round">
+        <path d="M960 120 C 905 122, 855 104, 835 82 C 875 82, 920 96, 960 120 Z" fill="url(#sen-gold-sub)" />
+        <path d="M960 120 C 1015 122, 1065 104, 1085 82 C 1045 82, 1000 96, 960 120 Z" fill="url(#sen-gold-sub)" />
+        <path d="M960 118 C 912 114, 875 86, 868 56 C 902 64, 936 86, 960 118 Z" fill="url(#sen-gold-main)" />
+        <path d="M960 118 C 1008 114, 1045 86, 1052 56 C 1018 64, 984 86, 960 118 Z" fill="url(#sen-gold-main)" />
+        <path d="M960 116 C 924 104, 902 72, 906 36 C 932 50, 950 78, 960 116 Z" fill="url(#sen-gold-sub)" />
+        <path d="M960 116 C 996 104, 1018 72, 1014 36 C 988 50, 970 78, 960 116 Z" fill="url(#sen-gold-sub)" />
+        <path d="M960 114 C 936 96, 928 62, 936 26 C 950 46, 958 76, 960 114 Z" fill="url(#sen-gold-main)" />
+        <path d="M960 114 C 984 96, 992 62, 984 26 C 970 46, 962 76, 960 114 Z" fill="url(#sen-gold-main)" />
+        <path d="M960 12 C 942 42, 942 84, 960 116 C 978 84, 978 42, 960 12 Z" fill="url(#sen-gold-main)" />
+      </g>
+    </svg>
+
+  </div>
+</body>
+</html>
