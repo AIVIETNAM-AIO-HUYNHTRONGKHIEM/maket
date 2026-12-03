@@ -25,12 +25,26 @@
       position: relative;
       width: 100vw;
       height: 100vh;
-      border: 5px solid #FFD700;
+      border: 6px solid #FFD700;
       background-color: #FF0000; /* Nền đỏ phẳng, đã bỏ hiệu ứng gradient */
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+      
+    /* 2. Tạo thêm 2 đường viền song song bên trong (Nét 2 và Nét 3) */
+    #container::after {
+        content: "";
+        position: absolute;
+        inset: 3px; /* Khoảng cách khe đỏ giữa Nét 1 và Nét 2 (3px) */
+        outline: 3px solid #FF0000; /* Giữ khe hở đỏ đồng nhất, không bị hoa văn cắt ngang */
+        border: 2px solid #FFD700;  /* Nét 2 (ở giữa): mảnh 2px */
+        box-shadow:
+          inset 0 0 0 3px #FF0000,  /* Khoảng cách khe đỏ giữa Nét 2 và Nét 3 (3px) */
+          inset 0 0 0 6px #FFD700;  /* Nét 3 (trong cùng): dày 3px (6px - 3px = 3px) */
+        pointer-events: none;
+        z-index: 20; /* Luôn hiển thị sắc nét trên cùng, đè lên trống đồng và bông sen */
     }
 
     /* Lớp bọc căn giữa trống đồng */
@@ -83,7 +97,7 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      height: calc(100% - 68px);
+      height: calc(100% - 78px);
       padding: 12px 24px 4px 24px;
       display: flex;
       flex-direction: column;
@@ -98,10 +112,9 @@
       justify-content: center;
       width: 100%;
       height: 36%;
-      font-size: 106px;
+      font-size: 108px;
       font-weight: 800;
       letter-spacing: 3px;
-      line-height: 1.1;
     }
 
     #text-content conf-content {
@@ -113,7 +126,7 @@
       font-size: 54px;
       font-weight: 700;
       letter-spacing: 1px;
-      line-height: 1.2;
+      line-height: 0.8;
 <!--      text-shadow: 0 2px 5px rgba(80, 0, 0, 0.9), 0 0 12px rgba(120, 0, 0, 0.85);-->
     }
 
@@ -121,9 +134,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 94%;
+      width: 96%;
       height: 33%;
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 600;
       line-height: 1.38;
 <!--      text-shadow: 0 2px 4px rgba(80, 0, 0, 0.9), 0 0 10px rgba(120, 0, 0, 0.85);-->
@@ -138,7 +151,7 @@
       font-size: 32px;
       font-style: italic;
       font-weight: 300;
-      color: #FFFFFF;
+<!--      color: #FFFFFF;-->
       line-height: 1.2;
 <!--      text-shadow: 0 2px 4px rgba(80, 0, 0, 0.9), 0 0 10px rgba(120, 0, 0, 0.85);-->
     }
@@ -149,7 +162,7 @@
       z-index: 15;
       display: block;
       width: 100%;
-      height: 98px;
+      height: 128px;
       flex-shrink: 0;
       pointer-events: none;
     }
@@ -171,8 +184,8 @@
     <!-- NỘI DUNG CHỮ HỘI NGHỊ -->
     <div id="text-content" aria-label="Nội dung hội nghị">
       <h1 id="conf-title">HỘI NGHỊ</h1>
-      <conf-content>TỔNG KẾT ĐỢT HÀNH ĐỘNG 100 NGÀY</conf-content>
-      <p>TẬP TRUNG THÁO GỠ ĐIỂM NGHẼN CHUYỂN ĐỔI SỐ<br>VÀ CÔNG TÁC PHÁT TRIỂN KHOA HỌC CÔNG NGHỆ, ĐỔI MỚI SÁNG TẠO VÀ CHUYỂN ĐỔI SỐ NĂM 2026; PHƯƠNG HƯỚNG NHIỆM VỤ NĂM 2027</p>
+      <conf-content>TỔNG KẾT ĐỢT HÀNH ĐỘNG</conf-content>
+      <p>100 NGÀY TẬP TRUNG THÁO GỠ ĐIỂM NGHẼN CHUYỂN ĐỔI SỐ<br>CÔNG TÁC PHÁT TRIỂN KHOA HỌC CÔNG NGHỆ, ĐỔI MỚI SÁNG TẠO VÀ CHUYỂN ĐỔI SỐ NĂM 2026<br>VÀ PHƯƠNG HƯỚNG NHIỆM VỤ NĂM 2027</p>
       <conf-time>Xuân Phước, ngày 04 tháng 12 năm 2026</conf-time>
     </div>
 
