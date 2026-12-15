@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Maket Hội nghị Màn hình LED 832x479 - Hiển thị & Admin</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+  }
+  body, html {
+    margin: 0; padding: 0; height: 100%; background: #222;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a, button {
+    cursor: pointer;
+  }
+  /* Container for routes */
+  #display, #admin {
+    width: 100vw; height: 100vh;
+    display: none;
+    background: #222;
+    overflow: auto;
+  }
+  #display.active, #admin.active {
+    display: block;
+  }
+
+  /* === DISPLAY PAGE === */
+  #display {
+    background: #FF0000;
+    position: relative;
+    user-select: none;
+  }
+  /* LED screen container with exact size and scaling */
+  #led-container {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 832px; height: 479px;
+    transform-origin: top left;
+    background: #FF0000;
+    box-sizing: content-box;
+    border-style: solid;
+    border-width: 12px 8px 6px 4px; /* will override with custom stripes */
+    /* We'll do border stripes with layered box-shadow */
+    border-color: transparent;
+    box-shadow:
+      0 0 0 12px #FFD700,
+      inset 0 0 0 8px #FFEA00,
+      inset 0 0 0 4px #FFD700;
+    overflow: hidden;
+  }
+
+  /* Trống đồng container */
+  #trongdong-container {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: calc(832px * 1.08);
+    height: calc(479px * 1.08);
+    margin-left: calc(-1 * 832px * 1.08 / 2);
+    margin-top: calc(-1 * 479px * 1.08 / 2);
+    pointer-events: none;
+    opacity: 0.15;
+  }
+  #trongdong-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    animation: spin-ccw linear infinite;
+  }
+  @keyframes spin-ccw {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+  }
+
+  /* Content container inside LED */
+  #content-led {
+    position: relative;
+    width: 832px;
+    height: 479px;
+    padding: 12px 24px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* Each row style */
+  .row {
+    width: 100%;
+    margin: 4px 0;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  /* Logo container */
+  #logo-row {
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #logo-row img {
+    max-height: 80px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  /* Tên đơn vị */
+  #unit-name {
+    font-weight: 700;
+    font-size: 1.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    user-select: text;
+  }
+  /* Gạch ngang */
+  #divider {
+    border-top: 3px solid #FFD700;
+    margin: 8px 0;
+  }
+  /* Tên hội nghị */
+  #conference-name {
+    font-weight: 700;
+    font-size: 1.6rem;
+    user-select: text;
+  }
+  /* Nội dung hội nghị */
+  #conference-content {
+    font-weight: 500;
+    font-size: 1.3rem;
+    user-select: text;
+  }
+  /* Nội dung chi tiết */
+  #conference-detail {
+    font-weight: 400;
+    font-size: 1.1rem;
+    user-select: text;
+  }
+  /* Địa điểm thời gian */
+  #location-time {
+    font-weight: 400;
+    font-size: 1rem;
+    font-style: italic;
+    user-select: text;
+  }
+  /* Hoa văn container */
+  #hoavan-row {
+    margin-top: auto;
+    height: 80px;
+    width: 100%;
+    overflow: hidden;
+  }
+  #hoavan-row img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Hide rows when toggled off */
+  .row.hidden {
+    display: none !important;
+  }
+
+  /* Text scaling and overflow detection */
+  .scalable-text {
+    max-width: 100%;
+    max-height: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    display: inline-block;
+    white-space: normal;
+  }
+  /* Warning for overflow */
+  .overflow-warning {
+    color: #ff4444;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 2px;
+  }
+
+  /* === ADMIN PAGE === */
+  #admin {
+    padding: 16px 24px;
+    color: #eee;
+    background: #111;
+    overflow-y: auto;
+  }
+  #admin h1 {
+    margin-top: 0;
+    font-weight: 700;
+    font-size: 2rem;
+    color: #FFD700;
+    text-align: center;
+  }
+  #admin form {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  label {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 4px;
+    display: block;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 1rem;
+    border-radius: 4px;
+    border: 1.5px solid #444;
+    background: #222;
+    color: #eee;
+    resize: vertical;
+    font-family: inherit;
+  }
+  textarea {
+    min-height: 60px;
+  }
+  input[type="file"] {
+    color: #eee;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkbox-row label {
+    margin: 0;
+    font-weight: 500;
+  }
+  button {
+    background: #FFD700;
+    border: none;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 4px;
+    color: #111;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background: #e6c200;
+  }
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .btn-group button {
+    flex: 1 1 140px;
+  }
+  /* Preview LED container in admin */
+  #preview-led {
+    margin: 24px auto 0;
+    width: 832px;
+    height: 479px;
+    border: 3px solid #FFD700;
+    background: #FF0000;
+    position: relative;
+    box-shadow:
+      0 0 0 12px #FFD700,
+      inset 0 0 0 8px #FFEA00,
+      inset 0 0 0 4px #FFD700;
+    overflow: hidden;
+  }
+  #preview-content {
+    position: absolute;
+    top: 0; left: 0;
+    width: 832px;
+    height: 479px;
+    padding: 12px 24px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  #preview-content .row {
+    margin: 4px 0;
+  }
+  #preview-logo {
+    max-height: 80px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  #preview-hoavan {
+    margin-top: auto;
+    height: 80px;
+    width: 100%;
+    overflow: hidden;
+  }
+  #preview-hoavan img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  #preview-trongdong {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: calc(832px * 1.08);
+    height: calc(479px * 1.08);
+    margin-left: calc(-1 * 832px * 1.08 / 2);
+    margin-top: calc(-1 * 479px * 1.08 / 2);
+    pointer-events: none;
+    opacity: 0.15;
+    z-index: 0;
+  }
+  #preview-trongdong img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    animation: spin-ccw linear infinite;
+  }
+  /* Scrollbar for admin */
+  #admin::-webkit-scrollbar {
+    width: 10px;
+  }
+  #admin::-webkit-scrollbar-track {
+    background: #222;
+  }
+  #admin::-webkit-scrollbar-thumb {
+    background: #FFD700;
+    border-radius: 5px;
+  }
+  /* Instructions box */
+  #instructions {
+    background: #222;
+    border: 1px solid #FFD700;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #eee;
+    margin-bottom: 24px;
+  }
+  /* Fullscreen button */
+  #btn-fullscreen {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #FFD700;
+    border: none;
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 50px;
+    color: #111;
+    box-shadow: 0 0 8px #FFD700;
+    z-index: 9999;
+    user-select: none;
+  }
+  #btn-fullscreen:hover {
+    background: #e6c200;
+  }
+  /* Navigation buttons */
+  #nav-buttons {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    gap: 12px;
+    z-index: 9999;
+  }
+  #nav-buttons button {
+    background: #FFD700;
+    border: none;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 6px;
+    color: #111;
+    box-shadow: 0 0 6px #FFD700;
+    user-select: none;
+  }
+  #nav-buttons button:hover {
+    background: #e6c200;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation Buttons -->
+<div id="nav-buttons">
+  <button id="btn-show-display" title="Mở trang trình chiếu">Trình chiếu</button>
+  <button id="btn-show-admin" title="Mở trang cấu hình">Cấu hình</button>
+</div>
+
+<!-- DISPLAY ROUTE -->
+<div id="display" class="active" role="main" aria-label="Màn hình LED trình chiếu hội nghị">
+  <div id="led-container" aria-live="polite" aria-atomic="true" aria-relevant="additions removals">
+    <div id="trongdong-container" aria-hidden="true">
+      <img id="trongdong-image" alt="Hình trống đồng nền trong suốt xoay" src="" />
+    </div>
+    <div id="content-led">
+      <div id="logo-row" class="row" aria-label="Logo đơn vị" hidden>
+        <img alt="Logo đơn vị" src="" />
+      </div>
+      <div id="unit-name" class="row scalable-text" aria-label="Tên đơn vị" hidden></div>
+      <div id="divider" class="row" hidden></div>
+      <div id="conference-name" class="row scalable-text" aria-label="Tên hội nghị" hidden></div>
+      <div id="conference-content" class="row scalable-text" aria-label="Nội dung hội nghị" hidden></div>
+      <div id="conference-detail" class="row scalable-text" aria-label="Nội dung chi tiết hội nghị" hidden></div>
+      <div id="location-time" class="row scalable-text" aria-label="Địa điểm và thời gian" hidden></div>
+      <div id="hoavan-row" class="row" aria-label="Hoa văn trang trí" hidden>
+        <img alt="Hoa văn trang trí" src="" />
+      </div>
+    </div>
+  </div>
+  <button id="btn-fullscreen" title="Chuyển sang chế độ toàn màn hình">Toàn màn hình</button>
+</div>
+
+<!-- ADMIN ROUTE -->
+<div id="admin" role="main" aria-label="Trang cấu hình hội nghị">
+  <h1>Cấu hình Màn hình LED Hội nghị</h1>
+  <div id="instructions" aria-live="polite" aria-atomic="true">
+    <strong>Hướng dẫn sử dụng:</strong><br />
+    - Tải lên hình ảnh logo, trống đồng nền và hoa văn theo định dạng PNG/JPG.<br />
+    - Nhập nội dung từng phần hội nghị.<br />
+    - Bật/tắt hiển thị từng dòng theo tính chất hội nghị.<br />
+    - Xem trước nội dung ngay bên dưới.<br />
+    - Lưu cấu hình để lưu trữ cục bộ trên trình duyệt.<br />
+    - Áp dụng cấu hình để cập nhật trang trình chiếu.<br />
+    - Xuất/nhập cấu hình JSON để dùng cho hội nghị mới.<br />
+    - Nút "Toàn màn hình" trên trang trình chiếu để mở chế độ fullscreen.<br />
+    - Không cần backend, dữ liệu lưu trên trình duyệt, có thể mất khi xóa cache.<br />
+  </div>
+  <form id="config-form" aria-label="Form cấu hình hội nghị">
+    <!-- Logo -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-logo" checked />
+        <label for="show-logo">Hiển thị Logo đơn vị</label>
+      </div>
+      <input type="file" id="input-logo" accept="image/png, image/jpeg" aria-describedby="logo-desc" />
+      <small id="logo-desc">Tải lên hình logo (PNG/JPG)</small>
+    </div>
+    <!-- Tên đơn vị -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-unit-name" checked />
+        <label for="show-unit-name">Hiển thị Tên đơn vị (viết hoa)</label>
+      </div>
+      <input type="text" id="input-unit-name" maxlength="100" placeholder="Nhập tên đơn vị viết hoa" aria-describedby="unitname-desc" />
+      <small id="unitname-desc">Ví dụ: CƠ QUAN ĐẢNG ỦY</small>
+    </div>
+    <!-- Gạch ngang -->
+    <div class="checkbox-row">
+      <input type="checkbox" id="show-divider" checked />
+      <label for="show-divider">Hiển thị đường gạch ngang phân cách</label>
+    </div>
+    <!-- Tên hội nghị -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-conference-name" checked />
+        <label for="show-conference-name">Hiển thị Tên hội nghị</label>
+      </div>
+      <input type="text" id="input-conference-name" maxlength="150" placeholder="Nhập tên hội nghị" />
+    </div>
+    <!-- Nội dung hội nghị -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-conference-content" checked />
+        <label for="show-conference-content">Hiển thị Nội dung hội nghị</label>
+      </div>
+      <textarea id="input-conference-content" maxlength="500" placeholder="Nhập nội dung hội nghị"></textarea>
+    </div>
+    <!-- Nội dung chi tiết hội nghị -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-conference-detail" checked />
+        <label for="show-conference-detail">Hiển thị Nội dung chi tiết hội nghị</label>
+      </div>
+      <textarea id="input-conference-detail" maxlength="1000" placeholder="Nhập nội dung chi tiết hội nghị"></textarea>
+    </div>
+    <!-- Địa điểm thời gian -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-location-time" checked />
+        <label for="show-location-time">Hiển thị Địa điểm và thời gian</label>
+      </div>
+      <input type="text" id="input-location-time" maxlength="150" placeholder="Nhập địa điểm và thời gian" />
+    </div>
+    <!-- Trống đồng nền -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-trongdong" checked />
+        <label for="show-trongdong">Hiển thị hình Trống đồng nền</label>
+      </div>
+      <input type="file" id="input-trongdong" accept="image/png, image/jpeg" aria-describedby="trongdong-desc" />
+      <small id="trongdong-desc">Tải lên hình trống đồng nền (PNG/JPG) nền trong suốt</small>
+      <label for="trongdong-speed">Tốc độ xoay trống đồng (giây/vòng):</label>
+      <input type="number" id="trongdong-speed" min="5" max="120" step="1" value="60" />
+    </div>
+    <!-- Hoa văn -->
+    <div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="show-hoavan" checked />
+        <label for="show-hoavan">Hiển thị hình Hoa văn cuối</label>
+      </div>
+      <input type="file" id="input-hoavan" accept="image/png, image/jpeg" aria-describedby="hoavan-desc" />
+      <small id="hoavan-desc">Tải lên hình hoa văn (PNG/JPG)</small>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-group" role="group" aria-label="Các nút thao tác">
+      <button type="button" id="btn-preview">Xem trước</button>
+      <button type="button" id="btn-apply">Áp dụng lên trình chiếu</button>
+      <button type="button" id="btn-save">Lưu cấu hình</button>
+      <button type="button" id="btn-load">Khôi phục cấu hình</button>
+      <button type="button" id="btn-export">Xuất cấu hình JSON</button>
+      <button type="button" id="btn-import">Nhập cấu hình JSON</button>
+    </div>
+    <textarea id="json-import-export" placeholder="Dán cấu hình JSON vào đây để nhập hoặc xem cấu hình xuất ra" style="width:100%;height:120px;margin-top:12px;font-family: monospace; background:#222; color:#eee; border:1px solid #444; border-radius:4px;"></textarea>
+  </form>
+
+  <!-- Preview LED -->
+  <div id="preview-led" aria-label="Xem trước màn hình LED">
+    <div id="preview-trongdong" aria-hidden="true">
+      <img alt="Hình trống đồng nền trong suốt xoay" src="" />
+    </div>
+    <div id="preview-content">
+      <div id="preview-logo-row" class="row" hidden>
+        <img id="preview-logo" alt="Logo đơn vị" src="" />
+      </div>
+      <div id="preview-unit-name" class="row scalable-text" hidden></div>
+      <div id="preview-divider" class="row" hidden style="border-top: 3px solid #FFD700; margin: 8px 0;"></div>
+      <div id="preview-conference-name" class="row scalable-text" hidden></div>
+      <div id="preview-conference-content" class="row scalable-text" hidden></div>
+      <div id="preview-conference-detail" class="row scalable-text" hidden></div>
+      <div id="preview-location-time" class="row scalable-text" hidden></div>
+      <div id="preview-hoavan-row" class="row" hidden>
+        <img id="preview-hoavan" alt="Hoa văn trang trí" src="" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Elements references
+  const display = document.getElementById('display');
+  const admin = document.getElementById('admin');
+  const btnShowDisplay = document.getElementById('btn-show-display');
+  const btnShowAdmin = document.getElementById('btn-show-admin');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+
+  // Display elements
+  const ledContainer = document.getElementById('led-container');
+  const trongdongContainer = document.getElementById('trongdong-container');
+  const trongdongImage = document.getElementById('trongdong-image');
+  const contentLed = document.getElementById('content-led');
+  const logoRow = document.getElementById('logo-row');
+  const logoImg = logoRow.querySelector('img');
+  const unitName = document.getElementById('unit-name');
+  const divider = document.getElementById('divider');
+  const conferenceName = document.getElementById('conference-name');
+  const conferenceContent = document.getElementById('conference-content');
+  const conferenceDetail = document.getElementById('conference-detail');
+  const locationTime = document.getElementById('location-time');
+  const hoavanRow = document.getElementById('hoavan-row');
+  const hoavanImg = hoavanRow.querySelector('img');
+
+  // Admin elements
+  const form = document.getElementById('config-form');
+  const inputLogoFile = document.getElementById('input-logo');
+  const inputUnitName = document.getElementById('input-unit-name');
+  const inputConferenceName = document.getElementById('input-conference-name');
+  const inputConferenceContent = document.getElementById('input-conference-content');
+  const inputConferenceDetail = document.getElementById('input-conference-detail');
+  const inputLocationTime = document.getElementById('input-location-time');
+  const inputTrongdongFile = document.getElementById('input-trongdong');
+  const inputTrongdongSpeed = document.getElementById('trongdong-speed');
+  const inputHoavanFile = document.getElementById('input-hoavan');
+
+  const chkShowLogo = document.getElementById('show-logo');
+  const chkShowUnitName = document.getElementById('show-unit-name');
+  const chkShowDivider = document.getElementById('show-divider');
+  const chkShowConferenceName = document.getElementById('show-conference-name');
+  const chkShowConferenceContent = document.getElementById('show-conference-content');
+  const chkShowConferenceDetail = document.getElementById('show-conference-detail');
+  const chkShowLocationTime = document.getElementById('show-location-time');
+  const chkShowTrongdong = document.getElementById('show-trongdong');
+  const chkShowHoavan = document.getElementById('show-hoavan');
+
+  const btnPreview = document.getElementById('btn-preview');
+  const btnApply = document.getElementById('btn-apply');
+  const btnSave = document.getElementById('btn-save');
+  const btnLoad = document.getElementById('btn-load');
+  const btnExport = document.getElementById('btn-export');
+  const btnImport = document.getElementById('btn-import');
+  const jsonTextarea = document.getElementById('json-import-export');
+
+  // Preview elements
+  const previewLogoRow = document.getElementById('preview-logo-row');
+  const previewLogo = document.getElementById('preview-logo');
+  const previewUnitName = document.getElementById('preview-unit-name');
+  const previewDivider = document.getElementById('preview-divider');
+  const previewConferenceName = document.getElementById('preview-conference-name');
+  const previewConferenceContent = document.getElementById('preview-conference-content');
+  const previewConferenceDetail = document.getElementById('preview-conference-detail');
+  const previewLocationTime = document.getElementById('preview-location-time');
+  const previewHoavanRow = document.getElementById('preview-hoavan-row');
+  const previewHoavan = document.getElementById('preview-hoavan');
+  const previewTrongdong = document.getElementById('preview-trongdong');
+  const previewTrongdongImage = previewTrongdong.querySelector('img');
+
+  // Constants
+  const LED_WIDTH = 832;
+  const LED_HEIGHT = 479;
+  const TRONGDONG_SCALE = 1.08;
+
+  // State
+  let state = {
+    logoSrc: '',
+    unitName: '',
+    conferenceName: '',
+    conferenceContent: '',
+    conferenceDetail: '',
+    locationTime: '',
+    trongdongSrc: '',
+    trongdongSpeed: 60,
+    hoavanSrc: '',
+    showLogo: true,
+    showUnitName: true,
+    showDivider: true,
+    showConferenceName: true,
+    showConferenceContent: true,
+    showConferenceDetail: true,
+    showLocationTime: true,
+    showTrongdong: true,
+    showHoavan: true,
+  };
+
+  // Helpers
+  function readImageFile(file, callback) {
+    if (!file) {
+      callback('');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      callback(e.target.result);
+    };
+    reader.onerror = () => {
+      callback('');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Update display content visibility and content
+  function updateDisplayContent() {
+    // Logo
+    if (state.showLogo && state.logoSrc) {
+      logoRow.hidden = false;
+      logoImg.src = state.logoSrc;
+    } else {
+      logoRow.hidden = true;
+      logoImg.src = '';
+    }
+    // Unit name
+    if (state.showUnitName && state.unitName.trim()) {
+      unitName.hidden = false;
+      unitName.textContent = state.unitName.toUpperCase();
+    } else {
+      unitName.hidden = true;
+      unitName.textContent = '';
+    }
+    // Divider
+    divider.hidden = !state.showDivider;
+    // Conference name
+    if (state.showConferenceName && state.conferenceName.trim()) {
+      conferenceName.hidden = false;
+      conferenceName.textContent = state.conferenceName;
+    } else {
+      conferenceName.hidden = true;
+      conferenceName.textContent = '';
+    }
+    // Conference content
+    if (state.showConferenceContent && state.conferenceContent.trim()) {
+      conferenceContent.hidden = false;
+      conferenceContent.textContent = state.conferenceContent;
+    } else {
+      conferenceContent.hidden = true;
+      conferenceContent.textContent = '';
+    }
+    // Conference detail
+    if (state.showConferenceDetail && state.conferenceDetail.trim()) {
+      conferenceDetail.hidden = false;
+      conferenceDetail.textContent = state.conferenceDetail;
+    } else {
+      conferenceDetail.hidden = true;
+      conferenceDetail.textContent = '';
+    }
+    // Location time
+    if (state.showLocationTime && state.locationTime.trim()) {
+      locationTime.hidden = false;
+      locationTime.textContent = state.locationTime;
+    } else {
+      locationTime.hidden = true;
+      locationTime.textContent = '';
+    }
+    // Hoa văn
+    if (state.showHoavan && state.hoavanSrc) {
+      hoavanRow.hidden = false;
+      hoavanImg.src = state.hoavanSrc;
+    } else {
+      hoavanRow.hidden = true;
+      hoavanImg.src = '';
+    }
+    // Trống đồng
+    if (state.showTrongdong && state.trongdongSrc) {
+      trongdongContainer.style.display = 'block';
+      trongdongImage.src = state.trongdongSrc;
+      setTrongdongAnimationSpeed(state.trongdongSpeed);
+    } else {
+      trongdongContainer.style.display = 'none';
+      trongdongImage.src = '';
+      trongdongImage.style.animationDuration = '';
+    }
+  }
+
+  // Update preview content similarly
+  function updatePreviewContent() {
+    // Logo
+    if (state.showLogo && state.logoSrc) {
+      previewLogoRow.hidden = false;
+      previewLogo.src = state.logoSrc;
+    } else {
+      previewLogoRow.hidden = true;
+      previewLogo.src = '';
+    }
+    // Unit name
+    if (state.showUnitName && state.unitName.trim()) {
+      previewUnitName.hidden = false;
+      previewUnitName.textContent = state.unitName.toUpperCase();
+    } else {
+      previewUnitName.hidden = true;
+      previewUnitName.textContent = '';
+    }
+    // Divider
+    previewDivider.hidden = !state.showDivider;
+    // Conference name
+    if (state.showConferenceName && state.conferenceName.trim()) {
+      previewConferenceName.hidden = false;
+      previewConferenceName.textContent = state.conferenceName;
+    } else {
+      previewConferenceName.hidden = true;
+      previewConferenceName.textContent = '';
+    }
+    // Conference content
+    if (state.showConferenceContent && state.conferenceContent.trim()) {
+      previewConferenceContent.hidden = false;
+      previewConferenceContent.textContent = state.conferenceContent;
+    } else {
+      previewConferenceContent.hidden = true;
+      previewConferenceContent.textContent = '';
+    }
+    // Conference detail
+    if (state.showConferenceDetail && state.conferenceDetail.trim()) {
+      previewConferenceDetail.hidden = false;
+      previewConferenceDetail.textContent = state.conferenceDetail;
+    } else {
+      previewConferenceDetail.hidden = true;
+      previewConferenceDetail.textContent = '';
+    }
+    // Location time
+    if (state.showLocationTime && state.locationTime.trim()) {
+      previewLocationTime.hidden = false;
+      previewLocationTime.textContent = state.locationTime;
+    } else {
+      previewLocationTime.hidden = true;
+      previewLocationTime.textContent = '';
+    }
+    // Hoa văn
+    if (state.showHoavan && state.hoavanSrc) {
+      previewHoavanRow.hidden = false;
+      previewHoavan.src = state.hoavanSrc;
+    } else {
+      previewHoavanRow.hidden = true;
+      previewHoavan.src = '';
+    }
+    // Trống đồng
+    if (state.showTrongdong && state.trongdongSrc) {
+      previewTrongdong.style.display = 'block';
+      previewTrongdongImage.src = state.trongdongSrc;
+      previewTrongdongImage.style.animationDuration = state.trongdongSpeed + 's';
+    } else {
+      previewTrongdong.style.display = 'none';
+      previewTrongdongImage.src = '';
+      previewTrongdongImage.style.animationDuration = '';
+    }
+  }
+
+  // Set trống đồng animation speed
+  function setTrongdongAnimationSpeed(seconds) {
+    if (typeof seconds !== 'number' || seconds <= 0) {
+      seconds = 60;
+    }
+    trongdongImage.style.animationDuration = seconds + 's';
+  }
+
+  // Load inputs from state
+  function loadInputsFromState() {
+    chkShowLogo.checked = state.showLogo;
+    chkShowUnitName.checked = state.showUnitName;
+    chkShowDivider.checked = state.showDivider;
+    chkShowConferenceName.checked = state.showConferenceName;
+    chkShowConferenceContent.checked = state.showConferenceContent;
+    chkShowConferenceDetail.checked = state.showConferenceDetail;
+    chkShowLocationTime.checked = state.showLocationTime;
+    chkShowTrongdong.checked = state.showTrongdong;
+    chkShowHoavan.checked = state.showHoavan;
+
+    inputUnitName.value = state.unitName;
+    inputConferenceName.value = state.conferenceName;
+    inputConferenceContent.value = state.conferenceContent;
+    inputConferenceDetail.value = state.conferenceDetail;
+    inputLocationTime.value = state.locationTime;
+    inputTrongdongSpeed.value = state.trongdongSpeed;
+
+    // Clear file inputs (cannot set value programmatically)
+    inputLogoFile.value = '';
+    inputTrongdongFile.value = '';
+    inputHoavanFile.value = '';
+  }
+
+  // Save state to localStorage
+  function saveStateToLocalStorage() {
+    try {
+      const saveData = JSON.stringify(state);
+      localStorage.setItem('ledConferenceConfig', saveData);
+      alert('Lưu cấu hình thành công vào bộ nhớ cục bộ trình duyệt.');
+    } catch (e) {
+      alert('Lỗi khi lưu cấu hình: ' + e.message);
+    }
+  }
+
+  // Load state from localStorage
+  function loadStateFromLocalStorage() {
+    try {
+      const saved = localStorage.getItem('ledConferenceConfig');
+      if (!saved) {
+        alert('Không tìm thấy cấu hình đã lưu trong bộ nhớ cục bộ.');
+        return false;
+      }
+      const obj = JSON.parse(saved);
+      if (typeof obj !== 'object' || obj === null) {
+        alert('Dữ liệu cấu hình không hợp lệ.');
+        return false;
+      }
+      state = Object.assign(state, obj);
+      loadInputsFromState();
+      updatePreviewContent();
+      alert('Khôi phục cấu hình thành công.');
+      return true;
+    } catch (e) {
+      alert('Lỗi khi khôi phục cấu hình: ' + e.message);
+      return false;
+    }
+  }
+
+  // Export state as JSON string
+  function exportStateToJSON() {
+    try {
+      const json = JSON.stringify(state, null, 2);
+      jsonTextarea.value = json;
+      alert('Đã xuất cấu hình JSON. Bạn có thể sao chép và lưu lại.');
+    } catch (e) {
+      alert('Lỗi khi xuất cấu hình: ' + e.message);
+    }
+  }
+
+  // Import state from JSON string
+  function importStateFromJSON() {
+    try {
+      const json = jsonTextarea.value.trim();
+      if (!json) {
+        alert('Vui lòng dán cấu hình JSON vào ô nhập liệu.');
+        return;
+      }
+      const obj = JSON.parse(json);
+      if (typeof obj !== 'object' || obj === null) {
+        alert('Dữ liệu JSON không hợp lệ.');
+        return;
+      }
+      state = Object.assign(state, obj);
+      loadInputsFromState();
+      updatePreviewContent();
+      alert('Nhập cấu hình JSON thành công.');
+    } catch (e) {
+      alert('Lỗi khi nhập cấu hình JSON: ' + e.message);
+    }
+  }
+
+  // Apply preview content to display page
+  function applyPreviewToDisplay() {
+    updateDisplayContent();
+    alert('Đã áp dụng cấu hình lên trang trình chiếu.');
+  }
+
+  // Handle file input changes
+  inputLogoFile.addEventListener('change', e => {
+    const file = e.target.files[0];
+    readImageFile(file, dataUrl => {
+      if (dataUrl) {
+        state.logoSrc = dataUrl;
+      } else {
+        state.logoSrc = '';
+      }
+      updatePreviewContent();
+    });
+  });
+  inputTrongdongFile.addEventListener('change', e => {
+    const file = e.target.files[0];
+    readImageFile(file, dataUrl => {
+      if (dataUrl) {
+        state.trongdongSrc = dataUrl;
+      } else {
+        state.trongdongSrc = '';
+      }
+      updatePreviewContent();
+    });
+  });
+  inputHoavanFile.addEventListener('change', e => {
+    const file = e.target.files[0];
+    readImageFile(file, dataUrl => {
+      if (dataUrl) {
+        state.hoavanSrc = dataUrl;
+      } else {
+        state.hoavanSrc = '';
+      }
+      updatePreviewContent();
+    });
+  });
+
+  // Handle checkbox toggles
+  chkShowLogo.addEventListener('change', e => {
+    state.showLogo = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowUnitName.addEventListener('change', e => {
+    state.showUnitName = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowDivider.addEventListener('change', e => {
+    state.showDivider = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowConferenceName.addEventListener('change', e => {
+    state.showConferenceName = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowConferenceContent.addEventListener('change', e => {
+    state.showConferenceContent = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowConferenceDetail.addEventListener('change', e => {
+    state.showConferenceDetail = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowLocationTime.addEventListener('change', e => {
+    state.showLocationTime = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowTrongdong.addEventListener('change', e => {
+    state.showTrongdong = e.target.checked;
+    updatePreviewContent();
+  });
+  chkShowHoavan.addEventListener('change', e => {
+    state.showHoavan = e.target.checked;
+    updatePreviewContent();
+  });
+
+  // Handle text inputs
+  inputUnitName.addEventListener('input', e => {
+    state.unitName = e.target.value.toUpperCase();
+    updatePreviewContent();
+  });
+  inputConferenceName.addEventListener('input', e => {
+    state.conferenceName = e.target.value;
+    updatePreviewContent();
+  });
+  inputConferenceContent.addEventListener('input', e => {
+    state.conferenceContent = e.target.value;
+    updatePreviewContent();
+  });
+  inputConferenceDetail.addEventListener('input', e => {
+    state.conferenceDetail = e.target.value;
+    updatePreviewContent();
+  });
+  inputLocationTime.addEventListener('input', e => {
+    state.locationTime = e.target.value;
+    updatePreviewContent();
+  });
+  inputTrongdongSpeed.addEventListener('input', e => {
+    let val = parseInt(e.target.value, 10);
+    if (isNaN(val) || val < 5) val = 5;
+    if (val > 120) val = 120;
+    e.target.value = val;
+    state.trongdongSpeed = val;
+    updatePreviewContent();
+  });
+
+  // Button handlers
+  btnPreview.addEventListener('click', e => {
+    updatePreviewContent();
+    alert('Đã cập nhật xem trước.');
+  });
+  btnApply.addEventListener('click', e => {
+    applyPreviewToDisplay();
+  });
+  btnSave.addEventListener('click', e => {
+    saveStateToLocalStorage();
+  });
+  btnLoad.addEventListener('click', e => {
+    loadStateFromLocalStorage();
+  });
+  btnExport.addEventListener('click', e => {
+    exportStateToJSON();
+  });
+  btnImport.addEventListener('click', e => {
+    importStateFromJSON();
+  });
+
+  // Navigation buttons
+  btnShowDisplay.addEventListener('click', e => {
+    admin.classList.remove('active');
+    display.classList.add('active');
+  });
+  btnShowAdmin.addEventListener('click', e => {
+    display.classList.remove('active');
+    admin.classList.add('active');
+  });
+
+  // Fullscreen button on display page
+  btnFullscreen.addEventListener('click', () => {
+    const elem = ledContainer;
+    if (!document.fullscreenElement) {
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen();
+      } else if (elem.webkitRequestFullscreen) { /* Safari */
+        elem.webkitRequestFullscreen();
+      } else if (elem.msRequestFullscreen) { /* IE11 */
+        elem.msRequestFullscreen();
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  // Scale LED container to fit viewport while preserving aspect ratio
+  function scaleLedContainer() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const scaleX = vw / LED_WIDTH;
+    const scaleY = vh / LED_HEIGHT;
+    const scale = Math.min(scaleX, scaleY);
+    ledContainer.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+  window.addEventListener('resize', scaleLedContainer);
+
+  // Initialize default state with neutral sample content
+  function initDefaultState() {
+    state = {
+      logoSrc: '',
+      unitName: 'TÊN ĐƠN VỊ',
+      conferenceName: 'TÊN HỘI NGHỊ',
+      conferenceContent: 'NỘI DUNG HỘI NGHỊ',
+      conferenceDetail: 'NỘI DUNG CHI TIẾT HỘI NGHỊ',
+      locationTime: 'ĐỊA ĐIỂM - THỜI GIAN',
+      trongdongSrc: '',
+      trongdongSpeed: 60,
+      hoavanSrc: '',
+      showLogo: true,
+      showUnitName: true,
+      showDivider: true,
+      showConferenceName: true,
+      showConferenceContent: true,
+      showConferenceDetail: true,
+      showLocationTime: true,
+      showTrongdong: true,
+      showHoavan: true,
+    };
+  }
+
+  // On load
+  function onLoad() {
+    initDefaultState();
+    loadInputsFromState();
+    updatePreviewContent();
+    updateDisplayContent();
+    scaleLedContainer();
+  }
+
+  onLoad();
+})();
+</script>
+
+</body>
+</html>
