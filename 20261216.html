@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>HỘI NGHỊ - TỔNG KẾT ĐỢT HÀNH ĐỘNG 100 NGÀY</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FF0000;
+      font-family: 'Times New Roman', 'Noto Serif', Times, serif;
+      color: #FFD700;
+      user-select: none;
+    }
+
+    #container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      border: 6px solid #FFD700;
+      background-color: #FF0000; /* Nền đỏ phẳng, đã bỏ hiệu ứng gradient */
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+      
+    /* 2. Tạo thêm 2 đường viền song song bên trong (Nét 2 và Nét 3) */
+    #container::after {
+        content: "";
+        position: absolute;
+        inset: 3px; /* Khoảng cách khe đỏ giữa Nét 1 và Nét 2 (3px) */
+        outline: 3px solid #FF0000; /* Giữ khe hở đỏ đồng nhất, không bị hoa văn cắt ngang */
+        border: 2px solid #FFD700;  /* Nét 2 (ở giữa): mảnh 2px */
+        box-shadow:
+          inset 0 0 0 3px #FF0000,  /* Khoảng cách khe đỏ giữa Nét 2 và Nét 3 (3px) */
+          inset 0 0 0 6px #FFD700;  /* Nét 3 (trong cùng): dày 3px (6px - 3px = 3px) */
+        pointer-events: none;
+        z-index: 20; /* Luôn hiển thị sắc nét trên cùng, đè lên trống đồng và bông sen */
+    }
+
+    /* Lớp bọc căn giữa trống đồng */
+    .trong-dong-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* TRỐNG ĐỒNG: Kích thước bằng chiều cao màn hình, xoay ngược chiều kim đồng hồ */
+    .trong-dong-svg {
+      width: calc(100vh - 10px);
+      height: calc(100vh - 10px);
+      max-width: calc(100vw - 10px);
+      max-height: calc(100vh - 10px);
+      opacity: 0.38;
+      will-change: transform;
+      animation: spinCCW 45s linear infinite;
+    }
+      
+    .trong-dong-img {
+      width: 108vw;
+      height: 108vw;
+      max-width: none;
+      max-height: none;
+      flex-shrink: 0;
+      object-fit: contain;
+      opacity: 0.30;
+      filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(-28deg) contrast(1.35);
+      will-change: transform;
+      animation: spinCCW 45s linear infinite;
+    }
+
+    @keyframes spinCCW {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    /* Giữ vùng chữ thoáng, dành 20% chiều cao cho dải sen sát chân màn hình. */
+    #text-content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 80%;
+      flex: 0 0 80%;
+      padding: 8vh 4vw 1.5vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+    }
+
+    #text-content h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 24%;
+      flex: 0 0 24%;
+      font-size: clamp(44px, 7.8vw, 142px);
+      font-weight: 800;
+      letter-spacing: 0.045em;
+      line-height: 1;
+      margin-bottom: 36px;
+      text-shadow: 0 2px 5px rgba(80, 0, 0, 0.7);
+    }
+
+    #text-content conf-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: auto;
+      flex: 0 0 auto;
+      font-size: clamp(20px, 2.7vw, 52px);
+      font-weight: 700;
+      letter-spacing: 0.025em;
+      line-height: 1.15;
+      text-shadow: 0 2px 5px rgba(80, 0, 0, 0.7);
+    }
+
+    #text-content p {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: auto;
+      flex: 0 0 auto;
+      font-size: clamp(18px, 2.2vw, 40px);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-top: 1.2vh;
+      text-shadow: 0 2px 5px rgba(80, 0, 0, 0.8);
+    }
+
+    #text-content conf-time {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 10%;
+      flex: 0 0 10%;
+      margin-top: auto;
+      font-size: clamp(18px, 1.8vw, 34px);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.2;
+      text-shadow: 0 2px 5px rgba(80, 0, 0, 0.8);
+    }
+
+    /* Dải sen chiếm trọn chiều ngang và 20% chiều cao khung LED. */
+    #bongsen {
+      position: relative;
+      z-index: 15;
+      display: block;
+      width: 100%;
+      height: 20%;
+      flex: 0 0 20%;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+
+    <!-- Giữ ảnh họa tiết Đông Sơn và hiệu ứng xoay ngược chiều kim đồng hồ. -->
+    <div class="trong-dong-layer">
+      <img
+        src="./images/hoa-van-trong-dong-dong-son_transparent.png"
+        alt="Trống đồng Đông Sơn"
+        class="trong-dong-img"
+      />
+    </div>
+
+    <!-- NỘI DUNG CHỮ HỘI NGHỊ -->
+    <div id="text-content" aria-label="Nội dung hội nghị">
+      <h1 id="conf-title">HỘI NGHỊ</h1>
+      <conf-content>TỔNG KẾT CÔNG TÁC NỘI CHÍNH, PHÒNG, CHỐNG THAM NHŨNG, LÃNG PHÍ, TIÊU CỰC, CẢI CÁCH TƯ PHÁP NĂM 2026;</conf-content>
+      <p>CÔNG TÁC CỦA BAN CÔNG TÁC 35;<br>CÔNG TÁC CHÍNH TRỊ NỘI BỘ ĐẢNG NĂM 2026 VÀ PHƯƠNG HƯỚNG, NHIỆM VỤ NĂM 2027</p>
+      <conf-time>Xuân Phước, ngày 16 tháng 12 năm 2026</conf-time>
+    </div>
+
+    <!-- Dải hoa sen nhiều lớp cánh và lá phủ toàn chiều ngang màn hình. -->
+    <svg id="bongsen" viewBox="0 0 1920 240" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
+      <defs>
+        <linearGradient id="sen-petal" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFF6F4" />
+          <stop offset="38%" stop-color="#F6A2B0" />
+          <stop offset="76%" stop-color="#D95378" />
+          <stop offset="100%" stop-color="#922A50" />
+        </linearGradient>
+        <linearGradient id="sen-petal-light" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF9F2" />
+          <stop offset="52%" stop-color="#F6C1C1" />
+          <stop offset="100%" stop-color="#CF5574" />
+        </linearGradient>
+        <linearGradient id="sen-leaf" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#A7B96A" />
+          <stop offset="48%" stop-color="#557B42" />
+          <stop offset="100%" stop-color="#294C37" />
+        </linearGradient>
+        <radialGradient id="sen-heart">
+          <stop offset="0%" stop-color="#F8D56E" />
+          <stop offset="72%" stop-color="#D49B37" />
+          <stop offset="100%" stop-color="#9E672C" />
+        </radialGradient>
+        <linearGradient id="sen-water" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4F2635" stop-opacity="0.15" />
+          <stop offset="100%" stop-color="#241921" stop-opacity="0.62" />
+        </linearGradient>
+
+        <g id="lotus-bloom">
+          <g stroke="#A33D5D" stroke-opacity="0.48" stroke-width="1.5" stroke-linejoin="round">
+            <path d="M-5 4 C-49 -20 -86 -54 -91 -112 C-54 -99 -20 -56 -5 4Z" fill="url(#sen-petal-light)" />
+            <path d="M5 4 C49 -20 86 -54 91 -112 C54 -99 20 -56 5 4Z" fill="url(#sen-petal-light)" />
+            <path d="M-4 3 C-65 -3 -108 -33 -119 -81 C-75 -75 -28 -44 -4 3Z" fill="url(#sen-petal)" />
+            <path d="M4 3 C65 -3 108 -33 119 -81 C75 -75 28 -44 4 3Z" fill="url(#sen-petal)" />
+            <path d="M-3 2 C-48 -39 -57 -86 -39 -139 C-9 -105 1 -49 -3 2Z" fill="url(#sen-petal-light)" />
+            <path d="M3 2 C48 -39 57 -86 39 -139 C9 -105 -1 -49 3 2Z" fill="url(#sen-petal-light)" />
+            <path d="M-2 1 C-29 -59 -28 -113 0 -163 C22 -108 22 -55 2 1Z" fill="url(#sen-petal-light)" />
+          </g>
+          <g fill="none" stroke="#FFF1E8" stroke-opacity="0.55" stroke-width="1.2">
+            <path d="M-4 -1 C-29 -46 -54 -76 -81 -100" />
+            <path d="M4 -1 C29 -46 54 -76 81 -100" />
+            <path d="M-3 -1 C-33 -30 -75 -53 -106 -70" />
+            <path d="M3 -1 C33 -30 75 -53 106 -70" />
+            <path d="M0 -1 C-10 -57 -9 -105 0 -151" />
+          </g>
+          <path d="M-51 1 Q0 -22 51 1 Q34 15 0 13 Q-34 15 -51 1Z" fill="url(#sen-heart)" stroke="#A87935" stroke-width="1.5" />
+          <g fill="#F4D783">
+            <circle cx="-24" cy="-4" r="2.2" /><circle cx="-12" cy="-9" r="2.2" />
+            <circle cx="0" cy="-11" r="2.2" /><circle cx="12" cy="-9" r="2.2" />
+            <circle cx="24" cy="-4" r="2.2" /><circle cx="-34" cy="2" r="1.8" />
+            <circle cx="34" cy="2" r="1.8" /><circle cx="-6" cy="-1" r="1.7" />
+            <circle cx="6" cy="-1" r="1.7" />
+          </g>
+          <path d="M-35 11 Q0 22 35 11 Q19 31 0 29 Q-20 29 -35 11Z" fill="#6C873E" stroke="#425D36" stroke-width="1.5" />
+        </g>
+      </defs>
+
+      <path d="M0 133 Q480 100 960 135 T1920 128 V240 H0Z" fill="url(#sen-water)" />
+      <g stroke="#294B36" stroke-width="2" stroke-linejoin="round">
+        <path d="M0 210 Q125 101 280 177 Q221 215 0 230Z" fill="url(#sen-leaf)" />
+        <path d="M74 233 Q215 123 387 177 Q315 222 74 239Z" fill="url(#sen-leaf)" />
+        <path d="M340 229 Q460 112 607 176 Q544 221 340 239Z" fill="url(#sen-leaf)" />
+        <path d="M628 234 Q762 111 920 180 Q840 225 628 239Z" fill="url(#sen-leaf)" />
+        <path d="M1000 231 Q1140 111 1300 178 Q1228 223 1000 239Z" fill="url(#sen-leaf)" />
+        <path d="M1320 232 Q1465 115 1628 176 Q1550 221 1320 239Z" fill="url(#sen-leaf)" />
+        <path d="M1610 232 Q1760 105 1920 165 V233 Q1800 216 1610 232Z" fill="url(#sen-leaf)" />
+      </g>
+      <g fill="none" stroke="#B5BD7D" stroke-width="1.7" stroke-opacity="0.7">
+        <path d="M140 230 Q136 186 74 153 M140 230 Q190 183 224 155 M140 230 Q142 179 143 164" />
+        <path d="M470 230 Q458 178 402 150 M470 230 Q512 185 557 152 M470 230 Q472 177 470 163" />
+        <path d="M800 232 Q791 179 735 150 M800 232 Q852 183 883 151 M800 232 Q801 179 800 164" />
+        <path d="M1160 232 Q1150 179 1095 151 M1160 232 Q1210 184 1245 151 M1160 232 Q1162 179 1160 163" />
+        <path d="M1500 230 Q1488 179 1434 150 M1500 230 Q1552 183 1580 151 M1500 230 Q1502 179 1500 164" />
+        <path d="M1780 229 Q1769 180 1712 151 M1780 229 Q1834 184 1871 151 M1780 229 Q1781 180 1780 164" />
+      </g>
+      <use href="#lotus-bloom" transform="translate(140 214) scale(.66)" />
+      <use href="#lotus-bloom" transform="translate(470 220) scale(.62)" />
+      <use href="#lotus-bloom" transform="translate(800 211) scale(.72)" />
+      <use href="#lotus-bloom" transform="translate(1160 213) scale(.76)" />
+      <use href="#lotus-bloom" transform="translate(1500 217) scale(.68)" />
+      <use href="#lotus-bloom" transform="translate(1780 214) scale(.66)" />
+    </svg>
+
+  </div>
+</body>
+</html>
